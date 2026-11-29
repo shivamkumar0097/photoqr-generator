@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Html5Qrcode } from 'html5-qrcode'
+import jsQR from 'jsqr'
 import Footer from '../components/Footer.jsx'
 import Brand from '../components/Brand.jsx'
 
@@ -50,13 +51,40 @@ export default function Scan() {
     }
   }, [])
 
+  async function decodeQrImage(file) {
+    const objectUrl = URL.createObjectURL(file)
+    const image = await new Promise((resolve, reject) => {
+      const img = new Image()
+      img.onload = () => resolve(img)
+      img.onerror = () => reject(new Error('Image load failed'))
+      img.src = objectUrl
+    })
+    const scale = Math.min(1, 1600 / Math.max(image.width, image.height))
+    const width = Math.max(1, Math.round(image.width * scale))
+    const height = Math.max(1, Math.round(image.height * scale))
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const context = canvas.getContext('2d', { willReadFrequently: true })
+    context.drawImage(image, 0, 0, width, height)
+    const pixels = context.getImageData(0, 0, width, height)
+    URL.revokeObjectURL(objectUrl)
+    const result =
+      jsQR(pixels.data, width, height, { inversionAttempts: 'dontInvert' }) ||
+      jsQR(pixels.data, width, height, { inversionAttempts: 'attemptBoth' })
+    return result?.data || ''
+  }
+
   async function onPickImage(event) {
     const file = event.target.files?.[0]
     if (!file) return
     setError('')
     setStatus('Reading QR from image...')
     try {
-      const text = await Html5Qrcode.scanFile(file, false)
+      let text = await decodeQrImage(file)
+      if (!text) {
+        text = await Html5Qrcode.scanFile(file, false)
+      }
       const url = text.trim()
       if (/^https?:\/\//.test(url)) {
         setStatus('QR found. Opening gallery...')
