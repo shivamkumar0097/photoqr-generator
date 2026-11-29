@@ -63,6 +63,25 @@ Without Supabase keys the app still works locally, but files stay on the current
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Preview the production build |
 
+## Security
+
+- Only image and video files are accepted, limited to 50 MB each.
+- Event IDs are sanitized before being used in storage paths.
+- The gallery is public by design: anyone with the QR code or link can view and download files.
+- Legal information is available at `#/terms` and `#/privacy`.
+- Production includes security headers (CSP, X-Frame-Options, Referrer-Policy, Permissions-Policy).
+
+For a tighter Supabase policy, replace the insert policy with this path-restricted version in the SQL Editor:
+
+```sql
+drop policy if exists "public insert" on storage.objects;
+create policy "public insert" on storage.objects
+  for insert with check (
+    bucket_id = 'event-media'
+    and (storage.foldername(name))[1] = 'events'
+  );
+```
+
 ## Deployment
 
 Deployed on Vercel as `photoqr-generator`. Pushes to `main` trigger a new production deployment automatically. The same Supabase env variables are configured in the Vercel project settings.

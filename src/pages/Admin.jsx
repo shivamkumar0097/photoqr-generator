@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import QRCode from 'qrcode'
 import { isCloud, listMedia, uploadMedia } from '../lib/storage.js'
+import Footer from '../components/Footer.jsx'
 
 function newEventId() {
   return Math.random().toString(36).slice(2, 8)
@@ -198,6 +199,7 @@ export default function Admin() {
           </div>
         </section>
       </div>
+      <Footer />
     </main>
   )
 }

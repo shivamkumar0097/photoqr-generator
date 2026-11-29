@@ -1,3 +1,5 @@
+import Footer from '../components/Footer.jsx'
+
 export default function Home() {
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#05070f] px-5 py-12 text-slate-100">
@@ -39,6 +41,7 @@ export default function Home() {
           ))}
         </div>
       </div>
+      <Footer />
     </main>
   )
 }

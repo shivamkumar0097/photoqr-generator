@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import JSZip from 'jszip'
 import { getBlob, listMedia } from '../lib/storage.js'
+import Footer from '../components/Footer.jsx'
 
 export default function Gallery({ eventId, title }) {
   const [items, setItems] = useState([])
@@ -98,6 +99,8 @@ export default function Gallery({ eventId, title }) {
           ))}
         </div>
       </div>
+
+      <Footer />
 
       {current && (
         <div className="fixed inset-0 z-50 flex flex-col bg-black/95" onClick={() => setActive(null)}>

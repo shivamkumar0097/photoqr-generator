@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Home from './pages/Home.jsx'
 import Admin from './pages/Admin.jsx'
 import Gallery from './pages/Gallery.jsx'
+import { Terms, Privacy } from './pages/Legal.jsx'
 
 function readRoute() {
   const hash = window.location.hash.slice(1) || '/'
@@ -46,6 +47,12 @@ export default function App() {
   }
   if (route.path.startsWith('/admin')) {
     return <Admin />
+  }
+  if (route.path.startsWith('/terms')) {
+    return <Terms />
+  }
+  if (route.path.startsWith('/privacy')) {
+    return <Privacy />
   }
   return <Home />
 }

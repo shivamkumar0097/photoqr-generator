@@ -41,9 +41,16 @@ async function dbAll() {
 }
 
 export async function uploadMedia(eventId, file) {
+  if (!/^image\/|^video\//.test(file.type)) {
+    throw new Error('Only images and videos are allowed.')
+  }
+  if (file.size > 50 * 1024 * 1024) {
+    throw new Error('Files must be smaller than 50 MB.')
+  }
   const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, '_')
+  const safeEvent = String(eventId).replace(/[^a-zA-Z0-9-]/g, '').slice(0, 40) || 'event'
   const name = `${Date.now()}-${Math.random().toString(36).slice(2)}-${safe}`
-  const path = `events/${eventId}/${name}`
+  const path = `events/${safeEvent}/${name}`
   if (supabase) {
     const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
       contentType: file.type,
@@ -59,12 +66,13 @@ export async function uploadMedia(eventId, file) {
 
 export async function listMedia(eventId) {
   if (supabase) {
+    const safeEvent = String(eventId).replace(/[^a-zA-Z0-9-]/g, '').slice(0, 40) || 'event'
     const { data, error } = await supabase.storage
       .from(BUCKET)
-      .list(`events/${eventId}`, { limit: 1000, sortBy: { column: 'name', order: 'asc' } })
+      .list(`events/${safeEvent}`, { limit: 1000, sortBy: { column: 'name', order: 'asc' } })
     if (error) throw error
     return (data || []).map((item) => {
-      const { data: urlData } = supabase.storage.from(BUCKET).getPublicUrl(`events/${eventId}/${item.name}`)
+      const { data: urlData } = supabase.storage.from(BUCKET).getPublicUrl(`events/${safeEvent}/${item.name}`)
       return {
         name: item.name,
         url: urlData.publicUrl,
