@@ -112,7 +112,7 @@ export default function Admin() {
           </div>
         )}
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-2">
+        <div className="mt-8 space-y-8">
           <section className="card-hover animate-in space-y-5 rounded-3xl border border-white/10 bg-white/5 p-6">
             <div>
               <label className="text-sm text-slate-300">Event name</label>
@@ -169,6 +169,23 @@ export default function Admin() {
             {message && <p className="text-sm text-violet-300">{message}</p>}
           </section>
 
+          {items.length > 0 && (
+            <section className="animate-in rounded-3xl border border-white/10 bg-white/5 p-6">
+              <h2 className="text-xl font-semibold">Uploaded ({items.length})</h2>
+              <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-8">
+                {items.map((item) => (
+                  <div key={item.name} className="thumb aspect-square overflow-hidden rounded-xl bg-white/5">
+                    {item.type.startsWith('video') ? (
+                      <video src={`${item.url}#t=0.1`} muted className="h-full w-full object-cover" />
+                    ) : (
+                      <img src={item.url} alt="" className="h-full w-full object-cover" />
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
           {items.length > 0 ? (
             <section className="card-hover animate-in-delay rounded-3xl border border-white/10 bg-white/5 p-6 text-center">
               <h2 className="text-xl font-semibold">Share QR</h2>
@@ -206,21 +223,6 @@ export default function Admin() {
             </section>
           )}
         </div>
-
-        <section className="animate-in mt-10">
-          <h2 className="text-xl font-semibold">Uploaded ({items.length})</h2>
-          <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-8">
-            {items.map((item) => (
-              <div key={item.name} className="thumb aspect-square overflow-hidden rounded-xl bg-white/5">
-                {item.type.startsWith('video') ? (
-                  <video src={`${item.url}#t=0.1`} muted className="h-full w-full object-cover" />
-                ) : (
-                  <img src={item.url} alt="" className="h-full w-full object-cover" />
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
       </div>
       <Footer />
     </main>
