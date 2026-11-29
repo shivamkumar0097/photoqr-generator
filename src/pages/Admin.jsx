@@ -14,6 +14,7 @@ export default function Admin() {
   const [items, setItems] = useState([])
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  const [storageError, setStorageError] = useState('')
   const [qr, setQr] = useState('')
 
   const visitorUrl = useMemo(() => {
@@ -28,19 +29,37 @@ export default function Admin() {
       margin: 2,
       color: { dark: '#0b1020', light: '#ffffff' },
     }).then(setQr)
-    listMedia(eventId).then(setItems).catch(() => setItems([]))
+    listMedia(eventId)
+      .then((media) => {
+        setItems(media)
+        setStorageError('')
+      })
+      .catch((error) => {
+        setItems([])
+        setStorageError(error.message || 'Storage is not available.')
+      })
   }, [eventId, visitorUrl])
 
   async function onUpload() {
     if (!files.length) return
     setBusy(true)
-    setMessage(`Uploading ${files.length} files...`)
     try {
-      for (const file of files) {
-        await uploadMedia(eventId, file)
+      for (let index = 0; index < files.length; index += 1) {
+        const file = files[index]
+        setMessage(`Uploading ${index + 1} of ${files.length}: ${file.name}`)
+        await Promise.race([
+          uploadMedia(eventId, file),
+          new Promise((_, reject) =>
+            setTimeout(
+              () => reject(new Error('Upload timed out. Check Firebase Storage setup.')),
+              45000,
+            ),
+          ),
+        ])
       }
       setFiles([])
       setItems(await listMedia(eventId))
+      setStorageError('')
       setMessage('Upload complete.')
     } catch (error) {
       setMessage(`Upload failed: ${error.message}`)
@@ -71,6 +90,16 @@ export default function Admin() {
             Event ID: {eventId}
           </span>
         </div>
+
+        {(storageError || !isCloud) && (
+          <div className="animate-in mt-6 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-200">
+            <p className="font-semibold">Storage is not ready.</p>
+            <p className="mt-1 text-rose-200/80">
+              {storageError || 'Add the Firebase keys to .env.'} Enable Firebase Storage, create the
+              bucket, and publish public read/write rules in Storage → Rules.
+            </p>
+          </div>
+        )}
 
         <div className="mt-8 grid gap-8 lg:grid-cols-2">
           <section className="card-hover animate-in space-y-5 rounded-3xl border border-white/10 bg-white/5 p-6">
