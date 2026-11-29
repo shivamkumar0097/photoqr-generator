@@ -120,6 +120,16 @@ input {
   filter: brightness(1.12);
 }
 
+#qr-reader {
+  width: 100% !important;
+}
+
+#qr-reader video {
+  width: 100% !important;
+  height: auto !important;
+  object-fit: cover;
+}
+
 .gradient-text {
   background: linear-gradient(90deg, #ffffff, #c4b5fd, #f0abfc, #ffffff);
   background-size: 200% auto;

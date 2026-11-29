@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import Home from './pages/Home.jsx'
 import Admin from './pages/Admin.jsx'
 import Gallery from './pages/Gallery.jsx'
 import { Terms, Privacy } from './pages/Legal.jsx'
+const Scan = lazy(() => import('./pages/Scan.jsx'))
 
 function readRoute() {
   const hash = window.location.hash.slice(1) || '/'
@@ -57,6 +58,13 @@ export default function App() {
   }
   if (route.path.startsWith('/admin')) {
     return <Admin />
+  }
+  if (route.path.startsWith('/scan')) {
+    return (
+      <Suspense fallback={<p className="p-10 text-center text-slate-400">Loading scanner...</p>}>
+        <Scan />
+      </Suspense>
+    )
   }
   if (route.path.startsWith('/terms')) {
     return <Terms />
