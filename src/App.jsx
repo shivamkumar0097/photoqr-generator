@@ -14,10 +14,20 @@ export default function App() {
   const [route, setRoute] = useState(readRoute)
 
   useEffect(() => {
-    const onChange = () => setRoute(readRoute())
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual'
+    }
+    const onChange = () => {
+      setRoute(readRoute())
+      window.scrollTo(0, 0)
+    }
     window.addEventListener('hashchange', onChange)
     return () => window.removeEventListener('hashchange', onChange)
   }, [])
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [route.path])
 
   useEffect(() => {
     let startX = 0
