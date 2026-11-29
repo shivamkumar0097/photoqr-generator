@@ -63,5 +63,3 @@ Without Firebase keys the app still works locally, but files stay on the current
 ## Deployment
 
 Deployed on Vercel as `photoqr-generator`. Pushes to `main` trigger a new production deployment automatically. The same Firebase env variables are configured in the Vercel project settings.
-
-A full task checklist is in [`docs/TODO.md`](docs/TODO.md).
