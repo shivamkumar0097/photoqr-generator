@@ -17,9 +17,11 @@
 - [x] Inner pages polished with Back to home links
 
 ## Live
+- [x] GitHub repo: https://github.com/shivamkumar0097/photoqr-generator
 - [x] Vercel project: `photoqr-generator`
 - [x] Production URL: https://photoqr-generator.vercel.app
 - [x] Env variables added in Vercel (Production)
+- [x] Vercel connected to GitHub repo; pushes to `main` auto-deploy
 
 ## Pending (external steps)
 - [ ] Firebase Console -> Storage -> Rules -> publish rules allowing read/write
