@@ -8,7 +8,7 @@ function newEventId() {
 }
 
 export default function Admin() {
-  const [eventId, setEventId] = useState(() => localStorage.getItem('photosqr-event') || newEventId())
+  const [eventId, setEventId] = useState(newEventId())
   const [title, setTitle] = useState('Wedding 2026')
   const [date, setDate] = useState('')
   const [files, setFiles] = useState([])
@@ -25,7 +25,6 @@ export default function Admin() {
   }, [eventId, title])
 
   useEffect(() => {
-    localStorage.setItem('photosqr-event', eventId)
     QRCode.toDataURL(visitorUrl, {
       width: 720,
       margin: 2,
