@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import JSZip from 'jszip'
 import { getBlob, listMedia } from '../lib/storage.js'
 import Footer from '../components/Footer.jsx'
 
@@ -8,7 +7,6 @@ export default function Gallery({ eventId, title }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [active, setActive] = useState(null)
-  const [zipping, setZipping] = useState(false)
 
   useEffect(() => {
     listMedia(eventId)
@@ -38,22 +36,6 @@ export default function Gallery({ eventId, title }) {
     URL.revokeObjectURL(url)
   }
 
-  async function downloadAll() {
-    setZipping(true)
-    const zip = new JSZip()
-    for (const item of items) {
-      zip.file(item.name, await getBlob(item))
-    }
-    const blob = await zip.generateAsync({ type: 'blob' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `${eventId}-photos.zip`
-    link.click()
-    URL.revokeObjectURL(url)
-    setZipping(false)
-  }
-
   const current = active === null ? null : items[active]
 
   return (
@@ -66,15 +48,7 @@ export default function Gallery({ eventId, title }) {
           <p className="mt-2 text-xs font-semibold tracking-[0.3em] text-violet-300">PHOTOQR</p>
           <h1 className="gradient-text mt-2 text-3xl font-bold">{title}</h1>
           <p className="mt-2 text-sm text-slate-400">{items.length} photos &amp; videos</p>
-          {items.length > 0 && (
-            <button
-              onClick={downloadAll}
-              disabled={zipping}
-              className="btn-primary mt-4 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold disabled:opacity-50"
-            >
-              {zipping ? 'Preparing...' : 'Download all (ZIP)'}
-            </button>
-          )}
+          <p className="mt-2 text-xs text-slate-500">Tap any file to view or download it.</p>
         </header>
 
         {loading && <p className="mt-12 text-center text-slate-400">Loading...</p>}

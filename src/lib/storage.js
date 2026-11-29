@@ -74,7 +74,7 @@ export async function listMedia(eventId) {
     return (data || []).map((item) => {
       const { data: urlData } = supabase.storage.from(BUCKET).getPublicUrl(`events/${safeEvent}/${item.name}`)
       return {
-        name: item.name,
+        name: item.name.replace(/^\d+-[a-z0-9]+-/, ''),
         url: urlData.publicUrl,
         type: item.metadata?.mimetype || 'image/jpeg',
         local: false,

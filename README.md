@@ -9,7 +9,7 @@ Turn your sweet photos into a QR. Upload every photo and video from an event, ge
 - Bulk photo and video upload with drag and drop
 - Automatic QR code generation, PNG download, and shareable link
 - Mobile-first gallery with lightbox, swipe navigation, and keyboard arrows
-- Single-file download and Download All as ZIP
+- Downloads keep the original file name and format (JPG, PNG, MP4, etc.)
 - Installable PWA with offline app shell
 - Supabase Storage for sharing across devices, with a local IndexedDB fallback for development
 - English-only UI, hover animations, and mobile gesture navigation
