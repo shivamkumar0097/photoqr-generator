@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import QRCode from 'qrcode'
 import { isCloud, listMedia, uploadMedia } from '../lib/storage.js'
 import Footer from '../components/Footer.jsx'
@@ -17,6 +17,7 @@ export default function Admin() {
   const [message, setMessage] = useState('')
   const [storageError, setStorageError] = useState('')
   const [qr, setQr] = useState('')
+  const fileInputRef = useRef(null)
 
   const visitorUrl = useMemo(() => {
     const base = `${window.location.origin}${window.location.pathname}`
@@ -58,15 +59,25 @@ export default function Admin() {
           ),
         ])
       }
+      if (fileInputRef.current) fileInputRef.current.value = ''
       setFiles([])
       setItems(await listMedia(eventId))
       setStorageError('')
-      setMessage('Upload complete.')
+      setMessage('Upload complete. Your QR is ready.')
     } catch (error) {
       setMessage(`Upload failed: ${error.message}`)
     } finally {
       setBusy(false)
     }
+  }
+
+  function onNewEvent() {
+    if (fileInputRef.current) fileInputRef.current.value = ''
+    setFiles([])
+    setItems([])
+    setQr('')
+    setMessage('New event ready.')
+    setEventId(newEventId())
   }
 
   async function onCopy() {
@@ -130,7 +141,7 @@ export default function Admin() {
                   className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 outline-none focus:border-violet-500"
                 />
                 <button
-                  onClick={() => setEventId(newEventId())}
+                  onClick={onNewEvent}
                   className="btn-ghost rounded-xl bg-white/10 px-4 text-sm"
                 >
                   New
@@ -140,6 +151,7 @@ export default function Admin() {
             <div>
               <label className="text-sm text-slate-300">Photos &amp; videos</label>
               <input
+                ref={fileInputRef}
                 type="file"
                 multiple
                 accept="image/*,video/*"
@@ -158,30 +170,42 @@ export default function Admin() {
             {message && <p className="text-sm text-violet-300">{message}</p>}
           </section>
 
-          <section className="card-hover animate-in-delay rounded-3xl border border-white/10 bg-white/5 p-6 text-center">
-            <h2 className="text-xl font-semibold">Share QR</h2>
-            {qr ? (
-              <img src={qr} alt="Event QR code" className="mx-auto mt-5 w-64 rounded-2xl bg-white p-3" />
-            ) : (
-              <p className="mt-5 text-slate-400">Generating...</p>
-            )}
-            <div className="mt-5 flex flex-wrap justify-center gap-3">
-              <a
-                href={qr}
-                download={`${eventId}-qr.png`}
-                className="btn-primary rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold"
-              >
-                Download QR
-              </a>
-              <button
-                onClick={onCopy}
-                className="btn-ghost rounded-xl bg-white/10 px-5 py-3 text-sm"
-              >
-                Copy link
-              </button>
-            </div>
-            <p className="mt-4 break-all text-xs text-slate-500">{visitorUrl}</p>
-          </section>
+          {items.length > 0 ? (
+            <section className="card-hover animate-in-delay rounded-3xl border border-white/10 bg-white/5 p-6 text-center">
+              <h2 className="text-xl font-semibold">Share QR</h2>
+              {qr ? (
+                <img src={qr} alt="Event QR code" className="mx-auto mt-5 w-64 rounded-2xl bg-white p-3" />
+              ) : (
+                <p className="mt-5 text-slate-400">Generating...</p>
+              )}
+              <div className="mt-5 flex flex-wrap justify-center gap-3">
+                <a
+                  href={qr}
+                  download={`${eventId}-qr.png`}
+                  className="btn-primary rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold"
+                >
+                  Download QR
+                </a>
+                <button
+                  onClick={onCopy}
+                  className="btn-ghost rounded-xl bg-white/10 px-5 py-3 text-sm"
+                >
+                  Copy link
+                </button>
+              </div>
+              <p className="mt-4 break-all text-xs text-slate-500">{visitorUrl}</p>
+            </section>
+          ) : (
+            <section className="card-hover animate-in-delay rounded-3xl border border-white/10 bg-white/5 p-6 text-center">
+              <h2 className="text-xl font-semibold">Share QR</h2>
+              <div className="mx-auto mt-6 flex h-40 w-40 items-center justify-center rounded-2xl border border-dashed border-white/20 text-4xl font-bold text-white/20">
+                QR
+              </div>
+              <p className="mt-5 text-sm text-slate-400">
+                Upload at least one photo to create your QR code.
+              </p>
+            </section>
+          )}
         </div>
 
         <section className="animate-in mt-10">
