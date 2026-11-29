@@ -17,6 +17,37 @@ export default function Home() {
           Upload every photo and video from your event, create one QR code, and let everyone scan it
           to view and download everything instantly. No WhatsApp forwarding needed.
         </p>
+        <div className="animate-in-delay relative mx-auto mt-10 flex max-w-lg items-center justify-center gap-3 sm:gap-8">
+          <div className="glow-orb pointer-events-none absolute inset-x-10 top-1/2 h-32 -translate-y-1/2 rounded-full bg-violet-600/25 blur-3xl" />
+          <div className="relative -rotate-6 rounded-2xl border border-white/20 bg-white/5 p-1.5 shadow-2xl shadow-black/60">
+            <img
+              src="./photo-sample.jpg"
+              alt="Event photo"
+              className="h-32 w-28 rounded-xl object-cover sm:h-44 sm:w-36"
+            />
+          </div>
+          <div className="relative flex flex-col items-center gap-2">
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-500">photo</span>
+            <svg width="64" height="24" viewBox="0 0 64 24" fill="none" className="animate-pulse">
+              <path
+                d="M2 12h52M46 4l8 8-8 8"
+                stroke="#a78bfa"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-violet-300">to QR</span>
+          </div>
+          <div className="relative rotate-6 rounded-2xl border border-violet-400/40 bg-white p-1.5 shadow-2xl shadow-violet-900/50">
+            <img
+              src="./qr-sample.png"
+              alt="QR code"
+              className="h-28 w-28 rounded-xl object-cover sm:h-36 sm:w-36"
+            />
+          </div>
+        </div>
+
         <div className="animate-in-delay mt-8 flex flex-wrap items-center justify-center gap-3">
           <a
             href="#/admin"
