@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getBlob, listMedia } from '../lib/storage.js'
 import Footer from '../components/Footer.jsx'
+import Brand from '../components/Brand.jsx'
 
 export default function Gallery({ eventId, title }) {
   const [items, setItems] = useState([])
@@ -52,9 +53,7 @@ export default function Gallery({ eventId, title }) {
 
       <div className="relative mx-auto max-w-5xl px-4 py-8 sm:py-10">
         <header className="animate-in text-center">
-          <a href="#/" className="btn-ghost inline-block rounded-lg px-2 py-1 text-sm text-violet-300">
-            ← Back to home
-          </a>
+          <Brand />
           <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-500/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-violet-200">
             <span className="h-2 w-2 rounded-full bg-violet-400" />
             Shared with you

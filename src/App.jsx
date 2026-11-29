@@ -27,6 +27,16 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    const prefetch = () => import('./pages/Scan.jsx')
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(prefetch, { timeout: 1500 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const timer = setTimeout(prefetch, 800)
+    return () => clearTimeout(timer)
+  }, [])
+
+  useEffect(() => {
     window.scrollTo(0, 0)
   }, [route.path])
 

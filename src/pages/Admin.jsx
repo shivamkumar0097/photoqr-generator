@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import QRCode from 'qrcode'
 import { isCloud, listMedia, uploadMedia } from '../lib/storage.js'
 import Footer from '../components/Footer.jsx'
+import Brand from '../components/Brand.jsx'
 
 function newEventId() {
   return Math.random().toString(36).slice(2, 8)
@@ -130,9 +131,7 @@ export default function Admin() {
       <div className="mx-auto max-w-5xl">
         <div className="animate-in flex flex-wrap items-center justify-between gap-4">
           <div>
-            <a href="#/" className="btn-ghost inline-block rounded-lg px-2 py-1 text-sm text-violet-300">
-              ← Back to home
-            </a>
+            <Brand />
             <h1 className="mt-2 text-3xl font-bold">Upload &amp; Share</h1>
             <p className="mt-1 text-sm text-slate-400">
               Storage: {isCloud ? 'Supabase (shareable)' : 'Local demo (this device only)'}

@@ -1,12 +1,11 @@
 import Footer from '../components/Footer.jsx'
+import Brand from '../components/Brand.jsx'
 
 function Layout({ title, children }) {
   return (
     <main className="min-h-screen bg-[#05070f] px-5 py-12 text-slate-100">
       <div className="mx-auto max-w-3xl">
-        <a href="#/" className="btn-ghost inline-block rounded-lg px-2 py-1 text-sm text-violet-300">
-          ← Back to home
-        </a>
+        <Brand />
         <h1 className="gradient-text animate-in mt-4 text-4xl font-bold">{title}</h1>
         <div className="animate-in-delay mt-8 space-y-6 text-sm leading-relaxed text-slate-300">
           {children}
