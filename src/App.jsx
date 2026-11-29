@@ -1,0 +1,51 @@
+import { useEffect, useState } from 'react'
+import Home from './pages/Home.jsx'
+import Admin from './pages/Admin.jsx'
+import Gallery from './pages/Gallery.jsx'
+
+function readRoute() {
+  const hash = window.location.hash.slice(1) || '/'
+  const [path, query = ''] = hash.split('?')
+  return { path, params: new URLSearchParams(query) }
+}
+
+export default function App() {
+  const [route, setRoute] = useState(readRoute)
+
+  useEffect(() => {
+    const onChange = () => setRoute(readRoute())
+    window.addEventListener('hashchange', onChange)
+    return () => window.removeEventListener('hashchange', onChange)
+  }, [])
+
+  useEffect(() => {
+    let startX = 0
+    let startY = 0
+    const onStart = (event) => {
+      startX = event.touches[0].clientX
+      startY = event.touches[0].clientY
+    }
+    const onEnd = (event) => {
+      const endX = event.changedTouches[0].clientX
+      const endY = event.changedTouches[0].clientY
+      if (startX > 60 || endX - startX < 80 || Math.abs(endY - startY) > 60) return
+      if (window.location.hash && window.location.hash !== '#/') {
+        window.location.hash = '#/'
+      }
+    }
+    window.addEventListener('touchstart', onStart, { passive: true })
+    window.addEventListener('touchend', onEnd, { passive: true })
+    return () => {
+      window.removeEventListener('touchstart', onStart)
+      window.removeEventListener('touchend', onEnd)
+    }
+  }, [])
+
+  if (route.path.startsWith('/e/')) {
+    return <Gallery eventId={route.path.slice(3)} title={route.params.get('t') || 'Event Photos'} />
+  }
+  if (route.path.startsWith('/admin')) {
+    return <Admin />
+  }
+  return <Home />
+}

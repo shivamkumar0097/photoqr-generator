@@ -1,0 +1,44 @@
+export default function Home() {
+  return (
+    <main className="relative min-h-screen overflow-hidden bg-[#05070f] px-5 py-12 text-slate-100">
+      <div className="glow-orb pointer-events-none absolute -top-32 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-violet-600/30 blur-3xl" />
+      <div className="glow-orb pointer-events-none absolute -bottom-40 -right-24 h-80 w-80 rounded-full bg-fuchsia-600/20 blur-3xl" />
+
+      <div className="relative mx-auto max-w-3xl text-center">
+        <h1 className="gradient-text animate-in text-5xl font-extrabold tracking-tight sm:text-7xl">
+          PhotoQR
+        </h1>
+        <p className="animate-in-delay mt-3 text-xl font-semibold text-violet-200 sm:text-2xl">
+          Turn your sweet photos into a QR.
+        </p>
+        <p className="animate-in-delay mx-auto mt-5 max-w-xl text-sm leading-relaxed text-slate-400 sm:text-base">
+          Upload every photo and video from your event, create one QR code, and let everyone scan it
+          to view and download everything instantly. No WhatsApp forwarding needed.
+        </p>
+        <a
+          href="#/admin"
+          className="btn-primary animate-in-delay mt-8 inline-block rounded-2xl bg-violet-600 px-10 py-4 font-semibold text-white shadow-lg shadow-violet-900/40"
+        >
+          Upload
+        </a>
+
+        <div className="mt-16 grid gap-4 text-left sm:grid-cols-3">
+          {[
+            ['01', 'Upload', 'Drag and drop your photos and videos.'],
+            ['02', 'Create QR', 'Download the event QR code or copy the link.'],
+            ['03', 'Scan & download', 'Guests scan and get the whole gallery instantly.'],
+          ].map(([num, title, text], index) => (
+            <div
+              key={num}
+              className={`card-hover rounded-2xl border border-white/10 bg-white/5 p-5 ${index === 1 ? 'animate-in-delay' : 'animate-in'}`}
+            >
+              <p className="text-xs font-bold text-violet-400">{num}</p>
+              <h2 className="mt-2 text-lg font-semibold">{title}</h2>
+              <p className="mt-2 text-sm text-slate-400">{text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </main>
+  )
+}
