@@ -1,18 +1,11 @@
-import { initializeApp } from '@firebase/app'
-import { getStorage, ref, uploadBytes, getDownloadURL, listAll } from '@firebase/storage'
+import { createClient } from '@supabase/supabase-js'
 
-const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
-}
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
-export const isCloud = Object.values(firebaseConfig).every(Boolean)
-const app = isCloud ? initializeApp(firebaseConfig) : null
-const storage = app ? getStorage(app) : null
+export const isCloud = Boolean(supabaseUrl && supabaseKey)
+const supabase = isCloud ? createClient(supabaseUrl, supabaseKey) : null
+const BUCKET = 'event-media'
 
 const DB_NAME = 'photosqr'
 const STORE = 'media'
@@ -50,27 +43,35 @@ async function dbAll() {
 export async function uploadMedia(eventId, file) {
   const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, '_')
   const name = `${Date.now()}-${Math.random().toString(36).slice(2)}-${safe}`
-  if (storage) {
-    const item = ref(storage, `events/${eventId}/${name}`)
-    await uploadBytes(item, file, { contentType: file.type })
-    return { name, url: await getDownloadURL(item), type: file.type, local: false }
+  const path = `events/${eventId}/${name}`
+  if (supabase) {
+    const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
+      contentType: file.type,
+      upsert: false,
+    })
+    if (error) throw error
+    const { data } = supabase.storage.from(BUCKET).getPublicUrl(path)
+    return { name, url: data.publicUrl, type: file.type, local: false }
   }
-  await dbPut({ key: `${eventId}/${name}`, eventId, name, blob: file, type: file.type })
+  await dbPut({ key: path, eventId, name, blob: file, type: file.type })
   return { name, url: URL.createObjectURL(file), type: file.type, local: true }
 }
 
 export async function listMedia(eventId) {
-  if (storage) {
-    const folder = ref(storage, `events/${eventId}`)
-    const result = await listAll(folder)
-    return Promise.all(
-      result.items.map(async (item) => ({
+  if (supabase) {
+    const { data, error } = await supabase.storage
+      .from(BUCKET)
+      .list(`events/${eventId}`, { limit: 1000, sortBy: { column: 'name', order: 'asc' } })
+    if (error) throw error
+    return (data || []).map((item) => {
+      const { data: urlData } = supabase.storage.from(BUCKET).getPublicUrl(`events/${eventId}/${item.name}`)
+      return {
         name: item.name,
-        url: await getDownloadURL(item),
-        type: /\.(mp4|webm|mov|m4v)$/i.test(item.name) ? 'video' : 'image',
+        url: urlData.publicUrl,
+        type: item.metadata?.mimetype || 'image/jpeg',
         local: false,
-      })),
-    )
+      }
+    })
   }
   const records = await dbAll()
   return records
@@ -84,8 +85,5 @@ export async function listMedia(eventId) {
 }
 
 export async function getBlob(item) {
-  if (item.local) {
-    return await fetch(item.url).then((response) => response.blob())
-  }
   return await fetch(item.url).then((response) => response.blob())
 }

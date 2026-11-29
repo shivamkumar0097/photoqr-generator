@@ -51,7 +51,7 @@ export default function Admin() {
           uploadMedia(eventId, file),
           new Promise((_, reject) =>
             setTimeout(
-              () => reject(new Error('Upload timed out. Check Firebase Storage setup.')),
+              () => reject(new Error('Upload timed out. Check Supabase Storage setup.')),
               45000,
             ),
           ),
@@ -83,7 +83,7 @@ export default function Admin() {
             </a>
             <h1 className="mt-2 text-3xl font-bold">Upload &amp; Share</h1>
             <p className="mt-1 text-sm text-slate-400">
-              Storage: {isCloud ? 'Firebase (shareable)' : 'Local demo (this device only)'}
+              Storage: {isCloud ? 'Supabase (shareable)' : 'Local demo (this device only)'}
             </p>
           </div>
           <span className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs text-slate-300">
@@ -95,8 +95,8 @@ export default function Admin() {
           <div className="animate-in mt-6 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-200">
             <p className="font-semibold">Storage is not ready.</p>
             <p className="mt-1 text-rose-200/80">
-              {storageError || 'Add the Firebase keys to .env.'} Enable Firebase Storage, create the
-              bucket, and publish public read/write rules in Storage → Rules.
+              {storageError || 'Add the Supabase keys to .env.'} Create a public bucket named
+              event-media and allow public select and insert in Storage policies.
             </p>
           </div>
         )}

@@ -11,7 +11,7 @@ Turn your sweet photos into a QR. Upload every photo and video from an event, ge
 - Mobile-first gallery with lightbox, swipe navigation, and keyboard arrows
 - Single-file download and Download All as ZIP
 - Installable PWA with offline app shell
-- Firebase Storage for sharing across devices, with a local IndexedDB fallback for development
+- Supabase Storage for sharing across devices, with a local IndexedDB fallback for development
 - English-only UI, hover animations, and mobile gesture navigation
 
 ## Pages
@@ -32,25 +32,28 @@ npm run dev
 
 Open http://localhost:5173.
 
-### Firebase Storage
+### Supabase Storage
 
-1. Create a Firebase project and enable **Storage**.
-2. Register a Web app and copy its config.
-3. Fill the values in `.env` (see `.env.example`).
-4. In Firebase Console → Storage → Rules, publish public read/write rules for the demo:
+1. Create a free project at https://supabase.com/dashboard (no credit card needed).
+2. Go to **Storage** → create a bucket named `event-media` and make it **public**.
+3. Go to **SQL Editor** and run:
 
-```js
-rules_version = '2';
-service firebase.storage {
-  match /b/{bucket}/o {
-    match /{allPaths=**} {
-      allow read, write: if true;
-    }
-  }
-}
+```sql
+create policy "public read" on storage.objects
+  for select using (bucket_id = 'event-media');
+
+create policy "public insert" on storage.objects
+  for insert with check (bucket_id = 'event-media');
 ```
 
-Without Firebase keys the app still works locally, but files stay on the current device and cannot be shared through a QR.
+4. Go to **Project Settings → API** and copy the Project URL and anon key into `.env`:
+
+```
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_ANON_KEY=your-anon-key
+```
+
+Without Supabase keys the app still works locally, but files stay on the current device and cannot be shared through a QR.
 
 ## Commands
 
@@ -62,4 +65,4 @@ Without Firebase keys the app still works locally, but files stay on the current
 
 ## Deployment
 
-Deployed on Vercel as `photoqr-generator`. Pushes to `main` trigger a new production deployment automatically. The same Firebase env variables are configured in the Vercel project settings.
+Deployed on Vercel as `photoqr-generator`. Pushes to `main` trigger a new production deployment automatically. The same Supabase env variables are configured in the Vercel project settings.
